@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bog‘ — odatlar</title>
+<meta name="claude:search" content="Bog‘ is a habit tracker where each habit grows from a seed into a tree. It has tasks, a focus timer, a calendar and a 1% growth chart, in Uzbek and Russian. Green garden look.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#eef4ea;--card:#fff;--ink:#16311f;--mute:#657a6b;--leaf:#2f8f4e;--sun:#f2b33d;--sky:#bfe3ee;--hill:#8fc77a;--line:#d8e5d3;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1b14;--card:#172a1f;--ink:#e8f3e6;--mute:#93ab99;--leaf:#5cc47a;--sky:#1d3a4a;--hill:#2e5a3a;--line:#28412f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1b14;--card:#172a1f;--ink:#e8f3e6;--mute:#93ab99;--leaf:#5cc47a;--sky:#1d3a4a;--hill:#2e5a3a;--line:#28412f;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px 14px 96px}
+h1{font-size:28px;margin:0}h2{font-size:17px;margin:22px 0 8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px}
+button.go{background:var(--leaf);border-color:var(--leaf);color:var(--bg);font-weight:600}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.row{display:flex;gap:8px;align-items:center}.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.card{background:var(--card);border-radius:18px;padding:12px;margin-bottom:8px}
+.mute{color:var(--mute);font-size:13px}
+.scene{background:linear-gradient(var(--sky) 62%,var(--hill) 62%);border-radius:28px 28px 18px 18px;min-height:170px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-around;padding:40px 8px 12px;position:relative}
+.sun{position:absolute;top:14px;right:18px;background:var(--sun);color:#3a2a00;border-radius:99px;padding:4px 12px;font-weight:800}
+.tree{border:0;background:none;padding:0;text-align:center;font-size:12px;width:72px}
+.tree b{display:block;line-height:1.1}
+.done{opacity:.55}.done .t{text-decoration:line-through}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal i{font-style:normal;border-radius:8px;padding:6px 0;background:var(--line)}
+.cal i.l1,.cal i.l2{background:var(--sun);color:#3a2a00}.cal i.l3{background:var(--leaf);color:var(--bg)}.cal i.f{background:var(--sky)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:140px;border:0}nav button.on{background:var(--leaf);color:var(--bg)}
+.days button{flex:1;padding:6px 0;font-size:12px}button.on{background:var(--leaf);color:var(--bg)}
+svg{width:100%}
+</style>
+</head>
+<body>
+<main id="app">…</main>
+<nav id="nav"></nav>
+<script>
+var L={uz:{tabs:['Bog‘','Ishlar','O‘sish','Men'],habits:'Odatlar',add:'Qo‘shish',name:'Nomi',target:'Kuniga necha marta',save:'Saqlash',del:'O‘chirish',sure:'Yana bosing',cancel:'Bekor',top:'Bugungi 3 ta asosiy ish',tasks:'Vazifalar',task:'Yangi vazifa',focus:'Fokus',start:'Boshlash',stop:'To‘xtatish',freeze:'Soyabon',used:'Bugun soyabon ostida',streak:'kun ketma-ket',cal:'Taqvim',grow:'Har kuni 1% o‘sish',after:'kundan keyin',ranks:['Urug‘kor','Bog‘bon','Usta bog‘bon','O‘rmon egasi'],lang:'Til',theme:'Tungi rejim',sound:'Ovoz',share:'Natijani nusxalash',copied:'Nusxalandi',none:'Bugunga odat yo‘q',max:'Ko‘pi bilan 3 ta',fail:'Saqlanmadi',minutes:'daqiqa',wd:['Du','Se','Ch','Pa','Ju','Sh','Ya'],q:['Daraxt ekishning eng yaxshi payti — bugun.','Kichik qadam ham qadam.','Bir bet o‘qish nol betdan ko‘p.','Ildiz ko‘rinmaydi, lekin daraxtni u ushlaydi.','Bir kun o‘tkazsangiz, ertaga qayting.','Kayfiyatni kutmang, ikki daqiqadan boshlang.','O‘zingizni faqat kechagi o‘zingiz bilan solishtiring.']},
+ru:{tabs:['Сад','Дела','Рост','Я'],habits:'Привычки',add:'Добавить',name:'Название',target:'Сколько раз в день',save:'Сохранить',del:'Удалить',sure:'Нажмите ещё раз',cancel:'Отмена',top:'3 главных дела дня',tasks:'Задачи',task:'Новая задача',focus:'Фокус',start:'Старт',stop:'Стоп',freeze:'Зонтик',used:'Сегодня под зонтиком',streak:'дней подряд',cal:'Календарь',grow:'Рост на 1% каждый день',after:'дней спустя',ranks:['Сеятель','Садовник','Мастер сада','Хозяин леса'],lang:'Язык',theme:'Тёмная тема',sound:'Звук',share:'Скопировать результат',copied:'Скопировано',none:'На сегодня привычек нет',max:'Не больше 3',fail:'Не сохранено',minutes:'минут',wd:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],q:['Лучшее время посадить дерево — сегодня.','Маленький шаг — тоже шаг.','Одна страница больше, чем ноль.','Корни не видны, но держат дерево.','Пропустили день — вернитесь завтра.','Не ждите настроения, начните с двух минут.','Сравнивайте себя только с собой вчерашним.']}};
+var ICONS=['📖','💧','🏃','🌙','🧘','🗣️','💻','📵'],KEY='bog_v1';
+var S,tab=0,form=null,armed=false,month=0,days=30,timer=null,left=1500,mins=25,note='';
+var wa=window.Telegram&&Telegram.WebApp,cloudOn=!!(wa&&wa.initData&&wa.isVersionAtLeast('6.9'));
+function key(o){var d=new Date();d.setDate(d.getDate()+(o||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function wd(){return (new Date().getDay()+6)%7}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function cloud(m){var a=[].slice.call(arguments,1);return new Promise(function(ok,no){wa.CloudStorage[m].apply(wa.CloudStorage,a.concat(function(e,v){e?no(e):ok(v)}))})}
+function fresh(){return{lang:'uz',theme:'',sound:true,h:[{id:1,n:'Kitob o‘qish',i:'📖',t:1,d:[0,1,2,3,4,5,6],c:0,g:0}],k:[],log:{},fz:[],fzL:1,xp:0,day:key()}}
+async function load(){
+ var raw=null;
+ if(cloudOn){var n=+await cloud('getItem','n')||0;if(n){var ks=[];for(var i=0;i<n;i++)ks.push('b'+i);var p=await cloud('getItems',ks);raw=ks.map(function(k){return p[k]}).join('')}}
+ else{try{raw=localStorage.getItem(KEY)}catch(e){}}
+ return raw?JSON.parse(raw):fresh();
+}
+var queue=Promise.resolve();
+function save(){
+ var raw=JSON.stringify(S);
+ if(!cloudOn){try{localStorage.setItem(KEY,raw)}catch(e){}return}
+ queue=queue.then(async function(){var n=Math.ceil(raw.length/4000);for(var i=0;i<n;i++)await cloud('setItem','b'+i,raw.slice(i*4000,(i+1)*4000));await cloud('setItem','n',String(n))}).catch(function(){note=L[S.lang].fail;render()});
+}
+function today(){return S.h.filter(function(h){return h.d.indexOf(wd())>=0})}
+function mark(){var a=today(),n=a.filter(function(h){return h.c>=h.t}).length;S.log[key()]=!n?0:n==a.length?3:n*2>=a.length?2:1}
+function streak(){var n=0;for(var i=0;i<3000;i++){var k=key(-i);if(S.log[k]>0)n++;else if(i&&S.fz.indexOf(k)<0)break}return n}
+function roll(){if(S.day===key())return;S.day=key();S.h.forEach(function(h){h.c=0});S.k=S.k.filter(function(k){return !k.x});save()}
+function beep(){if(!S.sound)return;try{var a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=660;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.15)}catch(e){}}
+function stage(g){return g>=90?['🍎',56]:g>=30?['🌳',52]:g>=7?['🌿',40]:g>=1?['🌱',34]:['🌰',26]}
+function award(x){var full=x.c>=x.t,had=x.a===key();if(full&&!had){x.g++;S.xp+=10;x.a=key();return true}if(!full&&had){x.g--;S.xp-=10;x.a=''}return false}
+function btn(a,v,label,cls){return '<button class="'+(cls||'')+'" data-a="'+a+'" data-v="'+v+'">'+label+'</button>'}
+function taskRow(k){return '<div class="card row '+(k.x?'done':'')+'">'+btn('done',k.id,k.x?'✅':'⬜')+'<span class="grow t">'+esc(k.n)+'</span>'+btn('star',k.id,k.s?'⭐':'☆')+btn('pick',k.id,'⏱')+btn('drop',k.id,'✕')+'</div>'}
+function clock(){return ('0'+Math.floor(left/60)).slice(-2)+':'+('0'+left%60).slice(-2)}
+function render(){
+ var t=L[S.lang],s=streak(),h='';
+ if(S.theme)document.documentElement.dataset.theme=S.theme;
+ if(note){h+='<div class="card">'+note+'</div>';note=''}
+ if(tab==0){
+  h+='<h1>'+s+' '+t.streak+'</h1><p class="mute">'+t.q[Math.floor(Date.now()/864e5)%t.q.length]+'</p><div class="scene"><span class="sun">'+S.xp+' XP</span>'+today().map(function(x){var g=stage(x.g);return '<button class="tree" data-a="tap" data-v="'+x.id+'"><b style="font-size:'+g[1]+'px">'+g[0]+'</b>'+x.i+' '+x.c+'/'+x.t+(x.c>=x.t?' ✓':'')+'</button>'}).join('')+'</div>';
+  h+='<h2>'+t.habits+'</h2>'+(today().length?'':'<p class="mute">'+t.none+'</p>')+S.h.map(function(x){return '<div class="card row"><span>'+x.i+'</span><span class="grow">'+esc(x.n)+'<br><span class="mute">'+x.d.map(function(d){return t.wd[d]}).join(' ')+'</span></span>'+btn('edit',x.id,'✎')+(x.d.indexOf(wd())>=0?btn('tap',x.id,x.c>=x.t?'✓':'+1','go'):'')+'</div>'}).join('');
+  if(form)h+='<div class="card"><input id="fn" placeholder="'+t.name+'" value="'+esc(form.n)+'"><p class="row">'+ICONS.map(function(i){return btn('icon',i,i,form.i==i?'on':'')}).join('')+'</p><label class="mute">'+t.target+'<input id="ft" type="number" min="1" max="99" value="'+form.t+'"></label><p class="row days">'+t.wd.map(function(d,i){return btn('day',i,d,form.d.indexOf(i)>=0?'on':'')}).join('')+'</p><div class="row">'+btn('save',0,t.save,'go')+btn('cancel',0,t.cancel)+(form.id?btn('del',0,armed?t.sure:t.del):'')+'</div></div>';
+  else h+=btn('new',0,'＋ '+t.add,'go');
+  h+='<p class="row">'+(S.fz.indexOf(key())>=0?'<span class="mute">☂️ '+t.used+'</span>':btn('freeze',0,'☂️ '+t.freeze+' · '+S.fzL))+'</p>';
+ }
+ if(tab==1){
+  var top=S.k.filter(function(k){return k.s}),rest=S.k.filter(function(k){return !k.s});
+  h+='<h2>'+t.top+'</h2>'+top.map(taskRow).join('')+'<h2>'+t.tasks+'</h2>'+rest.map(taskRow).join('')+'<div class="row"><input id="tn" placeholder="'+t.task+'">'+btn('task',0,'＋','go')+'</div><h2>'+t.focus+'</h2><div class="card"><h1 id="clock">'+clock()+'</h1><p class="row">'+[15,25,45].map(function(m){return btn('mins',m,m,mins==m?'on':'')}).join('')+btn('run',0,timer?t.stop:t.start,'go')+'</p>'+(timer?'':'<div class="row">'+btn('adj',-1,'−')+'<input id="mm" type="number" inputmode="numeric" min="1" max="180" value="'+mins+'" aria-label="'+t.minutes+'"><span class="mute">'+t.minutes+'</span>'+btn('adj',1,'+')+'</div>')+'</div>';
+ }
+ if(tab==2){
+  var p=function(x){return x*300/365},pts='';for(var d=0;d<=365;d+=5)pts+=p(d)+','+(150-Math.pow(1.01,d)/38*140)+' ';
+  h+='<h2>'+t.grow+'</h2><div class="card"><h1 id="mult">×'+Math.pow(1.01,days).toFixed(2)+'</h1><span class="mute"><span id="dn">'+days+'</span> '+t.after+'</span><svg viewBox="0 0 300 155"><polyline points="'+pts+'" fill="none" stroke="var(--leaf)" stroke-width="3"/><line id="mk" x1="'+p(days)+'" x2="'+p(days)+'" y1="0" y2="155" stroke="var(--sun)" stroke-width="2"/></svg><input type="range" id="rg" min="1" max="365" value="'+days+'"></div>';
+  var f=new Date();f.setDate(1);f.setMonth(f.getMonth()+month);
+  var y=f.getFullYear(),m=f.getMonth(),cells=t.wd.map(function(d){return '<span class="mute">'+d+'</span>'}).join('')+'<span></span>'.repeat((f.getDay()+6)%7);
+  for(var i=1;i<=new Date(y,m+1,0).getDate();i++){var k=y+'-'+('0'+(m+1)).slice(-2)+'-'+('0'+i).slice(-2);cells+='<i class="'+(S.fz.indexOf(k)>=0?'f':'l'+(S.log[k]||0))+'">'+i+'</i>'}
+  h+='<h2>'+t.cal+'</h2><div class="card"><div class="row">'+btn('month',-1,'‹')+'<b class="grow">'+('0'+(m+1)).slice(-2)+'.'+y+'</b>'+btn('month',1,'›')+'</div><div class="cal">'+cells+'</div></div>';
+ }
+ if(tab==3){
+  h+='<h1>'+t.ranks[S.xp>=300?3:S.xp>=150?2:S.xp>=80?1:0]+'</h1><p class="mute">'+S.xp+' XP · '+s+' '+t.streak+'</p>'+[['lang',t.lang,S.lang.toUpperCase()],['theme',t.theme,'🌓'],['sound',t.sound,S.sound?'🔊':'🔇'],['share',t.share,'📋']].map(function(r){return '<div class="card row"><span class="grow">'+r[1]+'</span>'+btn(r[0],0,r[2])+'</div>'}).join('');
+ }
+ document.getElementById('app').innerHTML=h;
+ document.getElementById('nav').innerHTML=t.tabs.map(function(n,i){return btn('tab',i,n,tab==i?'on':'')}).join('');
+}
+function keep(){var n=document.getElementById('fn');if(form&&n){form.n=n.value;form.t=Math.min(99,Math.max(1,+document.getElementById('ft').value||1))}}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-a]');if(!b||!S)return;
+ var a=b.dataset.a,v=b.dataset.v,t=L[S.lang];roll();keep();
+ if(a!='del')armed=false;
+ var x=S.h.find(function(h){return h.id==v}),k=S.k.find(function(k){return k.id==v});
+ if(a=='tab'){tab=+v;form=null}
+ if(a=='tap'){var before=streak();if(x.c<x.t){x.c++;if(award(x))beep()}else{x.c=0;award(x)}mark();var now=streak();if(now>before&&now%7==0&&S.paid!==key()){S.fzL++;S.paid=key()}}
+ if(a=='new')form={n:'',i:'📖',t:1,d:[0,1,2,3,4,5,6]};
+ if(a=='edit')form=JSON.parse(JSON.stringify(x));
+ if(a=='icon')form.i=v;
+ if(a=='day'){var i=form.d.indexOf(+v);if(i<0)form.d.push(+v);else if(form.d.length>1)form.d.splice(i,1);form.d.sort()}
+ if(a=='save'&&form.n.trim()){if(form.id){var o=S.h.find(function(h){return h.id==form.id});Object.assign(o,{n:form.n.trim(),i:form.i,t:form.t,d:form.d});award(o)}else S.h.push(Object.assign(form,{id:Date.now(),n:form.n.trim(),c:0,g:0}));form=null;mark()}
+ if(a=='cancel')form=null;
+ if(a=='del'){if(armed){S.h=S.h.filter(function(h){return h.id!=form.id});form=null;armed=false;mark()}else armed=true}
+ if(a=='freeze'&&S.fzL>0){S.fzL--;S.fz.push(key())}
+ if(a=='task'){var n=document.getElementById('tn').value.trim();if(n)S.k.push({id:Date.now(),n:n})}
+ if(a=='done'){k.x=!k.x;S.xp+=k.x?10:-10;if(k.x)beep()}
+ if(a=='star'){if(!k.s&&S.k.filter(function(k){return k.s}).length>=3)note=t.max;else k.s=!k.s}
+ if(a=='drop')S.k=S.k.filter(function(k){return k.id!=v});
+ if(a=='pick'||a=='mins'||a=='adj'){if(a=='mins')mins=+v;if(a=='adj')mins=Math.min(180,Math.max(1,mins+ +v));clearInterval(timer);timer=null;left=mins*60}
+ if(a=='run'){if(timer){clearInterval(timer);timer=null}else{var end=Date.now()+left*1000;timer=setInterval(function(){left=Math.max(0,Math.round((end-Date.now())/1000));var c=document.getElementById('clock');if(c)c.textContent=clock();if(!left){clearInterval(timer);timer=null;left=mins*60;S.xp+=15;beep();save();render()}},500)}}
+ if(a=='month')month+=+v;
+ if(a=='lang')S.lang=S.lang=='uz'?'ru':'uz';
+ if(a=='theme'){var dark=S.theme?S.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;S.theme=dark?'light':'dark'}
+ if(a=='sound')S.sound=!S.sound;
+ if(a=='share'){try{navigator.clipboard.writeText('Bog‘: '+S.xp+' XP, '+streak()+' '+t.streak).then(function(){},function(){});note=t.copied}catch(e){}}
+ save();render();
+});
+document.addEventListener('change',function(e){if(e.target.id!='mm'||timer)return;mins=Math.min(180,Math.max(1,Math.round(+e.target.value)||25));left=mins*60;e.target.value=mins;document.getElementById('clock').textContent=clock();document.querySelectorAll('[data-a=mins]').forEach(function(b){b.className=+b.dataset.v==mins?'on':''})});
+document.addEventListener('input',function(e){if(e.target.id!='rg')return;days=+e.target.value;var x=days*300/365,m=document.getElementById('mk');m.setAttribute('x1',x);m.setAttribute('x2',x);document.getElementById('mult').textContent='×'+Math.pow(1.01,days).toFixed(2);document.getElementById('dn').textContent=days});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&S){keep();roll();render()}});
+if(wa){wa.ready();wa.expand()}
+load().then(function(d){S=d;roll();render()}).catch(function(){document.getElementById('app').textContent='Ma’lumot yuklanmadi. Qayta oching. / Не загрузилось, откройте снова.'});
+</script>
+</body>
+</html>
